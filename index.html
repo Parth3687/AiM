@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AiM Ai - AI Mood Recommender | Your Mood, Your Vibe</title>
+    <meta name="description" content="Discover personalized Hindi music, playlists, videos, and quotes based on your mood with AI-powered recommendations.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c, #4facfe, #00f2fe);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dark .glass {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .neumorphic {
+            background: #f0f0f0;
+            box-shadow: 20px 20px 60px #bebebe, -20px -20px 60px #ffffff;
+        }
+        
+        .dark .neumorphic {
+            background: #2d3748;
+            box-shadow: 20px 20px 60px #1a202c, -20px -20px 60px #4a5568;
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: particle 20s linear infinite;
+        }
+        
+        @keyframes particle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+        
+        .mood-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .mood-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .recommendation-card {
+            opacity: 0;
+            transform: translateY(50px);
+            animation: slideUp 0.6s ease forwards;
+        }
+        
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .pulse-ring {
+            animation: pulse-ring 1.25s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        
+        @keyframes pulse-ring {
+            0% { transform: scale(.33); }
+            80%, 100% { opacity: 0; }
+        }
+        
+        .scroll-smooth {
+            scroll-behavior: smooth;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .music-note {
+            animation: musicFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes musicFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+    </style>
+</head>
+<body class="scroll-smooth transition-colors duration-300">
+    <!-- Particles Background -->
+    <div id="particles" class="fixed inset-0 pointer-events-none z-0"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold text-white">🎵 AiM Ai</h1>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="text-white hover:text-purple-200 transition-colors">Home</a>
+                    <a href="#moods" class="text-white hover:text-purple-200 transition-colors">Moods</a>
+                    <a href="#recommendations" class="text-white hover:text-purple-200 transition-colors">Recommendations</a>
+                    <a href="#about" class="text-white hover:text-purple-200 transition-colors">About</a>
+                </div>
+                <button id="darkModeToggle" class="text-white hover:text-purple-200 transition-colors">
+                    <span id="darkModeIcon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen gradient-bg flex items-center justify-center relative overflow-hidden">
+        <div class="text-center z-10 px-4">
+            <div class="floating">
+                <h1 class="text-6xl md:text-8xl font-bold text-white mb-6">
+                    <span class="music-note inline-block">🎵</span> AiM Ai
+                </h1>
+                <p class="text-xl md:text-2xl text-white mb-8 max-w-2xl mx-auto">
+                    Your AI-powered mood companion for personalized Hindi music, videos, and inspiration
+                </p>
+                <button onclick="scrollToMoods()" class="bg-white text-purple-600 px-8 py-4 rounded-full text-lg font-semibold hover:bg-purple-100 transition-all transform hover:scale-105 shadow-lg">
+                    Discover Your Vibe ✨
+                </button>
+            </div>
+        </div>
+        
+        <!-- Floating Elements -->
+        <div class="absolute top-20 left-10 text-4xl opacity-70 floating" style="animation-delay: -2s;">🎶</div>
+        <div class="absolute top-40 right-20 text-3xl opacity-60 floating" style="animation-delay: -4s;">🎵</div>
+        <div class="absolute bottom-32 left-20 text-5xl opacity-50 floating" style="animation-delay: -1s;">🎤</div>
+        <div class="absolute bottom-20 right-10 text-4xl opacity-70 floating" style="animation-delay: -3s;">🎧</div>
+    </section>
+
+    <!-- Mood Selection Section -->
+    <section id="moods" class="py-20 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-gray-900 dark:to-purple-900 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-800 dark:text-white mb-4">
+                    How are you feeling today? 💭
+                </h2>
+                <p class="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+                    Select your current mood and let our AI curate the perfect content for you
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-12">
+                <div class="mood-card glass rounded-2xl p-6 text-center" onclick="selectMood('happy')">
+                    <div class="text-6xl mb-4">😊</div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Happy</h3>
+                    <p class="text-sm text-gray-200">Joyful & Energetic</p>
+                </div>
+                
+                <div class="mood-card glass rounded-2xl p-6 text-center" onclick="selectMood('sad')">
+                    <div class="text-6xl mb-4">😢</div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Sad</h3>
+                    <p class="text-sm text-gray-200">Melancholic & Reflective</p>
+                </div>
+                
+                <div class="mood-card glass rounded-2xl p-6 text-center" onclick="selectMood('romantic')">
+                    <div class="text-6xl mb-4">💕</div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Romantic</h3>
+                    <p class="text-sm text-gray-200">Love & Passion</p>
+                </div>
+                
+                <div class="mood-card glass rounded-2xl p-6 text-center" onclick="selectMood('energetic')">
+                    <div class="text-6xl mb-4">⚡</div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Energetic</h3>
+                    <p class="text-sm text-gray-200">Pumped & Motivated</p>
+                </div>
+                
+                <div class="mood-card glass rounded-2xl p-6 text-center" onclick="selectMood('calm')">
+                    <div class="text-6xl mb-4">🧘</div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Calm</h3>
+                    <p class="text-sm text-gray-200">Peaceful & Serene</p>
+                </div>
+                
+                <div class="mood-card glass rounded-2xl p-6 text-center" onclick="selectMood('nostalgic')">
+                    <div class="text-6xl mb-4">🌅</div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Nostalgic</h3>
+                    <p class="text-sm text-gray-200">Memories & Past</p>
+                </div>
+                
+                <div class="mood-card glass rounded-2xl p-6 text-center" onclick="selectMood('party')">
+                    <div class="text-6xl mb-4">🎉</div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Party</h3>
+                    <p class="text-sm text-gray-200">Celebration & Fun</p>
+                </div>
+                
+                <div class="mood-card glass rounded-2xl p-6 text-center" onclick="selectMood('spiritual')">
+                    <div class="text-6xl mb-4">🙏</div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Spiritual</h3>
+                    <p class="text-sm text-gray-200">Divine & Sacred</p>
+                </div>
+            </div>
+
+            <div id="selectedMood" class="text-center hidden">
+                <div class="glass rounded-2xl p-8 max-w-md mx-auto">
+                    <h3 class="text-2xl font-bold text-white mb-4">Perfect! 🎯</h3>
+                    <p class="text-gray-200 mb-6">You're feeling <span id="moodName" class="font-semibold"></span>. Let me find the perfect recommendations for you!</p>
+                    <button onclick="generateRecommendations()" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-3 rounded-full font-semibold hover:from-purple-600 hover:to-pink-600 transition-all transform hover:scale-105">
+                        Get My Recommendations ✨
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recommendations Section -->
+    <section id="recommendations" class="py-20 bg-white dark:bg-gray-900 transition-colors duration-300 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-800 dark:text-white mb-4">
+                    Your Personalized Recommendations 🎁
+                </h2>
+                <p class="text-xl text-gray-600 dark:text-gray-300">
+                    Curated just for your <span id="currentMoodDisplay" class="font-semibold text-purple-600 dark:text-purple-400"></span> mood
+                </p>
+            </div>
+
+            <!-- Music Recommendations -->
+            <div class="mb-16">
+                <h3 class="text-3xl font-bold text-gray-800 dark:text-white mb-8 text-center">🎵 Music for You</h3>
+                <div id="musicRecommendations" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Music cards will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Video Recommendations -->
+            <div class="mb-16">
+                <h3 class="text-3xl font-bold text-gray-800 dark:text-white mb-8 text-center">📺 Videos to Watch</h3>
+                <div id="videoRecommendations" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Video cards will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Quote of the Day -->
+            <div class="mb-16">
+                <h3 class="text-3xl font-bold text-gray-800 dark:text-white mb-8 text-center">💭 Inspirational Quote</h3>
+                <div id="quoteRecommendation" class="max-w-4xl mx-auto">
+                    <!-- Quote will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="resetMood()" class="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-8 py-3 rounded-full font-semibold hover:from-blue-600 hover:to-purple-600 transition-all transform hover:scale-105">
+                    Try Another Mood 🔄
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-gray-800 dark:to-indigo-900 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-800 dark:text-white mb-4">
+                    About AiM Ai 🤖
+                </h2>
+                <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                    We believe that music, videos, and words have the power to transform your mood and brighten your day. 
+                    Our AI understands your emotions and curates the perfect Hindi content to match your vibe.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center p-8 neumorphic rounded-2xl">
+                    <div class="text-6xl mb-4">🎯</div>
+                    <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-4">Personalized</h3>
+                    <p class="text-gray-600 dark:text-gray-300">Every recommendation is tailored specifically to your current mood and preferences.</p>
+                </div>
+                
+                <div class="text-center p-8 neumorphic rounded-2xl">
+                    <div class="text-6xl mb-4">🇮🇳</div>
+                    <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-4">Hindi Content</h3>
+                    <p class="text-gray-600 dark:text-gray-300">Celebrating the richness of Hindi music, cinema, and literature with curated content.</p>
+                </div>
+                
+                <div class="text-center p-8 neumorphic rounded-2xl">
+                    <div class="text-6xl mb-4">🤖</div>
+                    <h3 class="text-2xl font-bold text-gray-800 dark:text-white mb-4">AI Powered</h3>
+                    <p class="text-gray-600 dark:text-gray-300">Advanced algorithms understand your emotions and deliver perfect recommendations every time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h3 class="text-3xl font-bold mb-4">🎵 AiM Ai</h3>
+            <p class="text-gray-400 mb-6">Your mood, your vibe, your perfect companion.</p>
+            <p class="text-gray-500 text-sm">© 2024 AiM Ai. Made with ❤️ for music lovers.</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentMood = '';
+        let isDarkMode = false;
+
+        // Mood data with recommendations
+        const moodData = {
+            happy: {
+                name: 'Happy',
+                emoji: '😊',
+                music: [
+                    { title: 'Happy', artist: 'Pharrell Williams', album: 'Girl', url: 'https://www.youtube.com/watch?v=ZbZSe6N_BXs' },
+                    { title: 'Can\'t Stop the Feeling!', artist: 'Justin Timberlake', album: 'Trolls Soundtrack', url: 'https://www.youtube.com/watch?v=ru0K8uYEZWw' },
+                    { title: 'Good as Hell', artist: 'Lizzo', album: 'Cuz I Love You', url: 'https://www.youtube.com/watch?v=SmbmeOgWsqE' }
+                ],
+                videos: [
+                    { title: 'Best Bollywood Dance Numbers', channel: 'T-Series', description: 'Energetic dance songs to lift your spirits' },
+                    { title: 'Comedy Scenes Compilation', channel: 'Rajshri', description: 'Hilarious moments from Hindi movies' },
+                    { title: 'Feel Good Hindi Songs', channel: 'Zee Music', description: 'Uplifting melodies for happy moments' }
+                ],
+                quote: {
+                    text: 'खुशी वो नहीं जो हमें मिल जाए, खुशी वो है जो हम बांट दें।',
+                    translation: 'Happiness is not what we get, happiness is what we share.',
+                    author: 'Hindi Wisdom'
+                }
+            },
+            sad: {
+                name: 'Sad',
+                emoji: '😢',
+                music: [
+                    { title: 'Someone Like You', artist: 'Adele', album: '21', url: 'https://www.youtube.com/watch?v=hLQl3WQQoQ0' },
+                    { title: 'Mad World', artist: 'Gary Jules', album: 'Trading Snakeoil for Wolftickets', url: 'https://www.youtube.com/watch?v=4N3N1MlvVc4' },
+                    { title: 'Hurt', artist: 'Johnny Cash', album: 'American IV: The Man Comes Around', url: 'https://www.youtube.com/watch?v=8AHCfZTRGiI' }
+                ],
+                videos: [
+                    { title: 'Emotional Hindi Songs', channel: 'Sony Music', description: 'Heart-touching melodies for reflection' },
+                    { title: 'Motivational Stories', channel: 'Josh Talks Hindi', description: 'Stories to inspire and heal' },
+                    { title: 'Soothing Instrumentals', channel: 'Indian Classical', description: 'Peaceful music for the soul' }
+                ],
+                quote: {
+                    text: 'दुःख भी एक शिक्षक है, जो हमें जीवन की सच्चाई सिखाता है।',
+                    translation: 'Sorrow is also a teacher that teaches us the truth of life.',
+                    author: 'Ancient Wisdom'
+                }
+            },
+            romantic: {
+                name: 'Romantic',
+                emoji: '💕',
+                music: [
+                    { title: 'Perfect', artist: 'Ed Sheeran', album: '÷ (Divide)', url: 'https://www.youtube.com/watch?v=2Vv-BfVoq4g' },
+                    { title: 'All of Me', artist: 'John Legend', album: 'Love in the Future', url: 'https://www.youtube.com/watch?v=450p7goxZqg' },
+                    { title: 'Thinking Out Loud', artist: 'Ed Sheeran', album: 'x (Multiply)', url: 'https://www.youtube.com/watch?v=lp-EO5I60KA' }
+                ],
+                videos: [
+                    { title: 'Best Romantic Songs', channel: 'Tips Music', description: 'Love songs that touch the heart' },
+                    { title: 'Romantic Movie Scenes', channel: 'Bollywood Classics', description: 'Beautiful moments of love' },
+                    { title: 'Wedding Songs Collection', channel: 'Shemaroo', description: 'Perfect songs for love celebrations' }
+                ],
+                quote: {
+                    text: 'प्रेम वो भाषा है जिसे हर दिल समझता है।',
+                    translation: 'Love is the language that every heart understands.',
+                    author: 'Poet\'s Heart'
+                }
+            },
+            energetic: {
+                name: 'Energetic',
+                emoji: '⚡',
+                music: [
+                    { title: 'Uptown Funk', artist: 'Mark Ronson ft. Bruno Mars', album: 'Uptown Special', url: 'https://www.youtube.com/watch?v=OPf0YbXqDm0' },
+                    { title: 'Thunder', artist: 'Imagine Dragons', album: 'Evolve', url: 'https://www.youtube.com/watch?v=fKopy74weus' },
+                    { title: 'Pump It', artist: 'The Black Eyed Peas', album: 'Monkey Business', url: 'https://www.youtube.com/watch?v=ZaI2IlHwmgQ' }
+                ],
+                videos: [
+                    { title: 'High Energy Dance', channel: 'Dance Plus', description: 'Energetic performances to pump you up' },
+                    { title: 'Workout Motivation', channel: 'Fitness First', description: 'Get moving with these beats' },
+                    { title: 'Festival Celebrations', channel: 'Colors TV', description: 'Vibrant festival moments' }
+                ],
+                quote: {
+                    text: 'ऊर्जा वो शक्ति है जो असंभव को संभव बना देती है।',
+                    translation: 'Energy is the power that makes the impossible possible.',
+                    author: 'Motivational Guru'
+                }
+            },
+            calm: {
+                name: 'Calm',
+                emoji: '🧘',
+                music: [
+                    { title: 'Weightless', artist: 'Marconi Union', album: 'Ambient', url: 'https://www.youtube.com/watch?v=UfcAVejslrU' },
+                    { title: 'Clair de Lune', artist: 'Claude Debussy', album: 'Suite Bergamasque', url: 'https://www.youtube.com/watch?v=CvFH_6DNRCY' },
+                    { title: 'River Flows in You', artist: 'Yiruma', album: 'First Love', url: 'https://www.youtube.com/watch?v=7maJOI3QMu0' }
+                ],
+                videos: [
+                    { title: 'Guided Meditation', channel: 'Art of Living', description: 'Find inner peace and tranquility' },
+                    { title: 'Nature Sounds', channel: 'Peaceful Mind', description: 'Relaxing sounds of nature' },
+                    { title: 'Yoga Sessions', channel: 'Yoga with Adriene', description: 'Gentle yoga for relaxation' }
+                ],
+                quote: {
+                    text: 'शांति वो खजाना है जो भीतर से मिलता है।',
+                    translation: 'Peace is the treasure that comes from within.',
+                    author: 'Spiritual Master'
+                }
+            },
+            nostalgic: {
+                name: 'Nostalgic',
+                emoji: '🌅',
+                music: [
+                    { title: 'Yesterday', artist: 'The Beatles', album: 'Help!', url: 'https://www.youtube.com/watch?v=wXTJBr9tt8Q' },
+                    { title: 'The Sound of Silence', artist: 'Simon & Garfunkel', album: 'Sounds of Silence', url: 'https://www.youtube.com/watch?v=4fWyzwo1xg0' },
+                    { title: 'Hallelujah', artist: 'Jeff Buckley', album: 'Grace', url: 'https://www.youtube.com/watch?v=y8AWFf7EAc4' }
+                ],
+                videos: [
+                    { title: 'Classic Bollywood', channel: 'Rajshri Classics', description: 'Golden era of Hindi cinema' },
+                    { title: 'Old Hindi Songs', channel: 'Saregama Music', description: 'Timeless melodies from the past' },
+                    { title: 'Vintage Memories', channel: 'Bollywood Hungama', description: 'Nostalgic moments from films' }
+                ],
+                quote: {
+                    text: 'यादें वो खुशबू हैं जो दिल में बसी रहती हैं।',
+                    translation: 'Memories are the fragrance that stays in the heart.',
+                    author: 'Memory Keeper'
+                }
+            },
+            party: {
+                name: 'Party',
+                emoji: '🎉',
+                music: [
+                    { title: 'Party Rock Anthem', artist: 'LMFAO', album: 'Sorry for Party Rocking', url: 'https://www.youtube.com/watch?v=KQ6zr6kCPj8' },
+                    { title: 'I Gotta Feeling', artist: 'The Black Eyed Peas', album: 'The E.N.D.', url: 'https://www.youtube.com/watch?v=uSD4vsh1zDA' },
+                    { title: 'Shut Up and Dance', artist: 'Walk the Moon', album: 'Talking Is Hard', url: 'https://www.youtube.com/watch?v=6JCLY0Rlx6Q' }
+                ],
+                videos: [
+                    { title: 'Party Dance Numbers', channel: 'T-Series', description: 'Get the party started with these hits' },
+                    { title: 'Wedding Celebrations', channel: 'Zee Music', description: 'Perfect songs for celebrations' },
+                    { title: 'Festival Specials', channel: 'Sony Music', description: 'Festive party anthems' }
+                ],
+                quote: {
+                    text: 'जश्न वो पल है जब दिल खुशी से भर जाता है।',
+                    translation: 'Celebration is the moment when the heart fills with joy.',
+                    author: 'Party Philosopher'
+                }
+            },
+            spiritual: {
+                name: 'Spiritual',
+                emoji: '🙏',
+                music: [
+                    { title: 'Amazing Grace', artist: 'Celtic Woman', album: 'Songs of the Heart', url: 'https://www.youtube.com/watch?v=CDdvReNKKuk' },
+                    { title: 'Ave Maria', artist: 'Andrea Bocelli', album: 'Sacred Arias', url: 'https://www.youtube.com/watch?v=pwp1CH5R-w4' },
+                    { title: 'Om Mani Padme Hum', artist: 'Tibetan Monks', album: 'Sacred Chants', url: 'https://www.youtube.com/watch?v=hz4BeCweXjU' }
+                ],
+                videos: [
+                    { title: 'Spiritual Discourses', channel: 'Art of Living', description: 'Wisdom for the soul' },
+                    { title: 'Devotional Songs', channel: 'T-Series Bhakti Sagar', description: 'Divine melodies for inner peace' },
+                    { title: 'Temple Visits', channel: 'Spiritual India', description: 'Sacred journeys and prayers' }
+                ],
+                quote: {
+                    text: 'आध्यात्म वो राह है जो आत्मा को परमात्मा से मिलाती है।',
+                    translation: 'Spirituality is the path that connects the soul to the divine.',
+                    author: 'Spiritual Guide'
+                }
+            }
+        };
+
+        // Initialize particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.width = Math.random() * 4 + 2 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Scroll to moods section
+        function scrollToMoods() {
+            document.getElementById('moods').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Select mood
+        function selectMood(mood) {
+            currentMood = mood;
+            const selectedMoodDiv = document.getElementById('selectedMood');
+            const moodNameSpan = document.getElementById('moodName');
+            
+            moodNameSpan.textContent = moodData[mood].name.toLowerCase();
+            selectedMoodDiv.classList.remove('hidden');
+            selectedMoodDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Generate recommendations
+        function generateRecommendations() {
+            const recommendationsSection = document.getElementById('recommendations');
+            const currentMoodDisplay = document.getElementById('currentMoodDisplay');
+            
+            currentMoodDisplay.textContent = moodData[currentMood].name.toLowerCase();
+            
+            // Generate music recommendations
+            generateMusicCards();
+            
+            // Generate video recommendations
+            generateVideoCards();
+            
+            // Generate quote
+            generateQuote();
+            
+            recommendationsSection.classList.remove('hidden');
+            recommendationsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Generate music cards
+        function generateMusicCards() {
+            const container = document.getElementById('musicRecommendations');
+            const music = moodData[currentMood].music;
+            
+            container.innerHTML = '';
+            
+            music.forEach((song, index) => {
+                const card = document.createElement('div');
+                card.className = 'recommendation-card bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all transform hover:scale-105';
+                card.style.animationDelay = `${index * 0.2}s`;
+                
+                card.innerHTML = `
+                    <div class="flex items-center mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-br from-purple-400 to-pink-400 rounded-full flex items-center justify-center text-2xl">
+                            🎵
+                        </div>
+                        <div class="ml-4">
+                            <h4 class="font-bold text-gray-800 dark:text-white">${song.title}</h4>
+                            <p class="text-gray-600 dark:text-gray-300 text-sm">${song.artist}</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">${song.album}</p>
+                    <button onclick="window.open('${song.url}', '_blank', 'noopener,noreferrer')" class="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white py-2 rounded-lg font-semibold hover:from-purple-600 hover:to-pink-600 transition-all">
+                        🎧 Listen Now
+                    </button>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        // Generate video cards
+        function generateVideoCards() {
+            const container = document.getElementById('videoRecommendations');
+            const videos = moodData[currentMood].videos;
+            
+            container.innerHTML = '';
+            
+            videos.forEach((video, index) => {
+                const card = document.createElement('div');
+                card.className = 'recommendation-card bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all transform hover:scale-105';
+                card.style.animationDelay = `${index * 0.2}s`;
+                
+                card.innerHTML = `
+                    <div class="flex items-center mb-4">
+                        <div class="w-16 h-16 bg-gradient-to-br from-red-400 to-orange-400 rounded-full flex items-center justify-center text-2xl">
+                            📺
+                        </div>
+                        <div class="ml-4">
+                            <h4 class="font-bold text-gray-800 dark:text-white">${video.title}</h4>
+                            <p class="text-gray-600 dark:text-gray-300 text-sm">${video.channel}</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">${video.description}</p>
+                    <button class="w-full bg-gradient-to-r from-red-500 to-orange-500 text-white py-2 rounded-lg font-semibold hover:from-red-600 hover:to-orange-600 transition-all">
+                        ▶️ Watch Now
+                    </button>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        // Generate quote
+        function generateQuote() {
+            const container = document.getElementById('quoteRecommendation');
+            const quote = moodData[currentMood].quote;
+            
+            container.innerHTML = `
+                <div class="recommendation-card bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-8 text-white text-center">
+                    <div class="text-6xl mb-6">💭</div>
+                    <blockquote class="text-2xl md:text-3xl font-bold mb-4 italic">
+                        "${quote.text}"
+                    </blockquote>
+                    <p class="text-lg opacity-90 mb-4">${quote.translation}</p>
+                    <p class="text-sm opacity-75">- ${quote.author}</p>
+                </div>
+            `;
+        }
+
+        // Reset mood selection
+        function resetMood() {
+            currentMood = '';
+            document.getElementById('selectedMood').classList.add('hidden');
+            document.getElementById('recommendations').classList.add('hidden');
+            document.getElementById('moods').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Dark mode toggle
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            document.documentElement.classList.toggle('dark');
+            const icon = document.getElementById('darkModeIcon');
+            icon.textContent = isDarkMode ? '☀️' : '🌙';
+        }
+
+        // Event listeners
+        document.getElementById('darkModeToggle').addEventListener('click', toggleDarkMode);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'985beb81d26f3af7',t:'MTc1ODk4NTc0NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
